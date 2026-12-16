@@ -59,9 +59,9 @@
       gap: 10px;
       padding: 10px;
       border-radius: 28px;
-      background: var(--frame);
+      background: var(--frame) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23CFEFFF%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
     }
-    .card { min-width: 0; background: var(--surface); border-radius: 20px; }
+    .card { min-width: 0; background: var(--surface) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; border-radius: 20px; }
     .controls { grid-area: controls; padding: 12px 14px; }
     .settings section + section, .experiment {
       margin-top: 8px;
@@ -173,6 +173,8 @@
     }
     #scene {
       display: block;
+      overflow: visible;
+      clip-path: inset(0 round 14px);
       width: 100%;
       max-width: 100%;
       height: auto;
@@ -211,7 +213,7 @@
       margin: 6px 0 0;
       padding: 6px;
       border-radius: 16px;
-      background: var(--physics-light);
+      background: var(--physics-light) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201%201%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22%20fill%3D%22%23FDEAD6%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
     }
     .metrics div { min-width: 0; padding: 6px; background: var(--surface); border-radius: 10px; }
     .metrics.forces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -228,14 +230,16 @@
       /* One-screen layout on desktop: compact controls, scene takes the remaining height */
       body { padding: 10px; }
       .layout { gap: 8px; padding: 8px; }
-      .hero { display: flex; align-items: baseline; gap: 14px; padding: 2px 8px 0; }
+      .hero { padding: 2px 8px 0; }
       .hero h1 { font-size: 26px; line-height: 1.25; }
-      .hero p { margin: 0; font-size: 14px; }
+      .hero p { margin-top: 4px; font-size: 14px; }
       h2 { margin-bottom: 4px; font-size: 16px; }
       .controls {
+        align-self: start;
         display: grid;
-        grid-template-rows: minmax(min-content, 1fr) minmax(min-content, 1fr) minmax(min-content, 1.15fr);
-        gap: 10px;
+        grid-template-rows: minmax(min-content, 2fr) minmax(min-content, 1.9fr) minmax(min-content, 3fr);
+        gap: 0;
+        min-height: clamp(540px, 60vw, 692px);
         padding: 14px;
       }
       .settings { display: contents; }
@@ -250,19 +254,22 @@
         column-gap: 14px;
         align-items: center;
       }
-      .settings > section:first-child { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+      .settings > section:first-child { grid-template-columns: max-content minmax(0, 1fr); }
+      .settings > section:nth-child(2) { column-gap: 14px; }
+      .settings .gravity-control { justify-content: flex-start; align-items: center; gap: 12px; }
+      .experiment { padding-inline: 1px; }
       .settings label[for="gravity"] { white-space: nowrap; }
       #gravity { min-width: 0; padding-inline-end: 28px; background-position: right 8px center; }
       .controls h2, .controls .control + .control, .controls .buttons { margin-block: 0; }
       .settings > section > h2, .settings > section:first-child > .control:first-of-type,
       #muWarning { grid-column: 1 / -1; }
-      .settings > section:first-child > .hint { margin-top: 0; text-align: right; }
+      .settings > section:first-child > .hint { margin: 0; text-align: left; white-space: nowrap; }
       .settings > section:nth-child(2) .control { margin-top: 0; }
       .hint { margin-top: 4px; }
       .buttons { margin-top: 6px; }
       .visual { padding: 8px; gap: 6px; }
       .metrics { margin-top: 4px; }
-      #scene { max-height: clamp(150px, calc(100svh - 455px), 440px); }
+      #scene { aspect-ratio: 721 / 330; max-height: 330px; }
       #muWarning { padding: 5px 8px; }
     }
     @media (max-width: 899px), (max-width: 1440px) and (hover: none) and (pointer: coarse) {
@@ -338,7 +345,7 @@
             </div>
             <input id="mass" type="range" min="5" max="40" step="1" value="5">
           </div>
-          <div class="row control">
+          <div class="row control gravity-control">
             <label for="gravity">ค่า g</label>
             <select id="gravity">
               <option value="9.8">9.8 m/s²</option>
@@ -383,6 +390,7 @@
           </div>
           <input id="force" type="range" min="-500" max="500" step="any" value="0">
           <div class="scale" aria-hidden="true"><span>← ซ้าย</span><span>0</span><span>ขวา →</span></div>
+          <p class="hint">กดค้างแล้วลากเพื่อออกแรง ปล่อยแล้วแรงกลับเป็น 0 N</p>
         </div>
         <div class="buttons">
           <button id="reset" type="button">รีเซ็ต</button>
@@ -401,7 +409,7 @@
             </pattern>
           </defs>
           <path id="floorFill" fill="#e6f2ff"/>
-          <rect x="52" y="201" width="456" height="7" fill="url(#floorMarks)"/>
+          <rect id="floorRuler" y="201" height="7" fill="url(#floorMarks)"/>
           <path id="floorEdge" fill="none" stroke="#68696b" stroke-width="1.5" stroke-linejoin="round"/>
           <g id="box">
             <g stroke="#79512f" stroke-width="1.4" stroke-linejoin="round">
@@ -630,7 +638,7 @@
   // The ground and the underside of the crate share this profile at the contact surface.
   function surfaceProfile(left, right, depth, origin = 0) {
     const halfTooth = 4;
-    const heightAt = x => floorY + depth * (1 - Math.abs((x % 8) / halfTooth - 1));
+    const heightAt = x => floorY + depth * (1 - Math.abs(((x % 8 + 8) % 8) / halfTooth - 1));
     const points = [left];
     if (depth > 0) {
       for (let x = (Math.floor(left / halfTooth) + 1) * halfTooth; x < right; x += halfTooth) {
@@ -643,9 +651,18 @@
 
   function drawSurfaces(staticCoefficient) {
     const depth = staticCoefficient * 4.5;
-    const floor = surfaceProfile(52, 508, depth);
+    const width = scene.clientWidth || 472;
+    const height = scene.clientHeight || 258;
+    const scale = Math.min(width / 472, height / 258);
+    const halfWidth = width / scale / 2 + 1;
+    const left = restingPosition - halfWidth;
+    const right = restingPosition + halfWidth;
+    const bottom = 145 + height / scale / 2 + 1;
+    const floor = surfaceProfile(left, right, depth);
     elements.floorEdge.setAttribute("d", `M${floor}`);
-    elements.floorFill.setAttribute("d", `M${floor} V256 Q508 265 499 265 H61 Q52 265 52 256 Z`);
+    elements.floorFill.setAttribute("d", `M${floor} V${bottom} H${left} Z`);
+    elements.floorRuler.setAttribute("x", left);
+    elements.floorRuler.setAttribute("width", right - left);
     const underside = surfaceProfile(restingPosition - 29, restingPosition + 29, depth, restingPosition);
     elements.boxOutline.setAttribute("d", `M-29 137 L${underside} V137 Z`);
   }
@@ -694,7 +711,13 @@
       ? `N = mg = ${inertia} × ${gravity.value} = ${newtons(normal)}`
       : `N = mg − F sin θ = (${inertia} × ${gravity.value}) − (${number(applied)} × sin ${degrees}) = ${newtons(normal)}`);
     write("exampleStaticLimit", `fₛ,ₘₐₓ = μₛN = ${staticCoefficient.toFixed(2)} × ${number(normal)} = ${newtons(staticLimit)}`);
-    write("exampleHorizontal", `${horizontalCalculation} = ${newtons(Math.abs(horizontal))} ${comparison} ${newtons(staticLimit)} ${motionText}`);
+    const shownHorizontal = newtons(Math.abs(horizontal));
+    const shownLimit = newtons(staticLimit);
+    // Rounded labels can match even though the unrounded pull exceeds the threshold.
+    const thresholdText = exceedsStaticLimit && shownHorizontal === shownLimit
+      ? `แรงดึงแนวราบสูงกว่าขีดเริ่มไถลเล็กน้อย ${motionText}`
+      : `${horizontalCalculation} = ${shownHorizontal} ${comparison} ${shownLimit} ${motionText}`;
+    write("exampleHorizontal", thresholdText);
     write("exampleFriction", sliding
       ? `fₖ = μₖN = ${kineticCoefficient.toFixed(2)} × ${number(normal)} = ${newtons(frictionMagnitude)}${directionText(friction)}`
       : `fₛ = |Fₓ| = ${newtons(frictionMagnitude)}${directionText(friction)}`);
@@ -737,7 +760,8 @@
     const limitText = kineticLimit.toFixed(2);
     muK.setAttribute("aria-valuemax", limitText);
     write("muKValue", settings.kineticCoefficient.toFixed(2));
-    write("muWarning", `μₖ ≤ μₛ · ปรับ μₖ ได้สูงสุด ${limitText} เมื่อ μₛ = ${settings.staticCoefficient.toFixed(2)}`);
+    const relation = settings.staticCoefficient === 0 ? "μₖ = μₛ = 0" : "μₖ < μₛ";
+    write("muWarning", `${relation} · ปรับ μₖ ได้สูงสุด ${limitText} เมื่อ μₛ = ${settings.staticCoefficient.toFixed(2)}`);
     write("angleValue", angle.value + "°");
     write("pullSide", side);
     write("forceValue", newtons(direction * applied));
@@ -784,6 +808,8 @@
       detail = "ยังไม่มีแรงดึงแนวราบ จึงยังไม่มีแรงเสียดทาน (แรงเสียดทานสถิตจะเกิดขึ้นเมื่อมีแรงพยายามให้กล่องเคลื่อนที่)";
     } else if (!forces.sliding) {
       detail = "แรงเสียดทานสถิตสมดุลกับแรงดึงแนวราบ แรงลัพธ์จึงเป็นศูนย์";
+    } else if (forces.net === 0 && Math.abs(forces.horizontal) <= epsilon) {
+      detail = "ไม่มีแรงในแนวราบ กล่องจึงไถลต่อด้วยความเร็วคงที่";
     } else if (forces.net === 0) {
       detail = "แรงดึงแนวราบกับแรงเสียดทานจลน์สมดุลกัน กล่องจึงไถลด้วยความเร็วคงที่";
     } else if (motion.velocity * forces.acceleration < 0) {
@@ -795,6 +821,9 @@
       detail = "แรงดึงแนวราบมีขนาดเกินแรงเสียดทานสถิตสูงสุด กล่องจึงเริ่มไถล";
     } else {
       detail = "แรงลัพธ์อยู่ในทิศเดียวกับการไถล กล่องจึงเคลื่อนที่เร็วขึ้น";
+    }
+    if (pullCutOff || (applied <= epsilon && Math.abs(motion.velocity) >= speedLimit - 1e-6)) {
+      detail = `กล่องถึงความเร็วสูงสุดของแบบจำลองแล้ว (${speedLimit} m/s) ระบบจึงตัดแรงดึงเป็น 0 N · ${detail}`;
     }
     write("explanation", detail);
   }
@@ -863,6 +892,8 @@
     direction = 1;
     pullCutOff = false;
     requestedForce = 0;
+    for (const input of [mass, muS, muK, angle]) input.value = input.defaultValue;
+    gravity.value = gravity.options[0].value;
   }
 
   function releasePull() {
@@ -956,6 +987,10 @@
   });
 
   update();
+  if (typeof ResizeObserver !== "undefined") {
+    const resizeScene = new ResizeObserver(() => drawSurfaces(muS.valueAsNumber));
+    resizeScene.observe(scene);
+  }
 </script>
 </body>
 </html>
